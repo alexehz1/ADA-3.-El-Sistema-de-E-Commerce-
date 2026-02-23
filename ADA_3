@@ -1,0 +1,130 @@
+//ALexander Ehlers
+// Sistema de Pedido - Amazon
+// Wrapper, Composición y Agregación
+
+
+// - Cliente (Agregación)
+class Cliente {
+
+    private Long idCliente;
+    private String nombre;
+    private String email;
+
+    public Cliente(Long idCliente, String nombre, String email) {
+        this.idCliente = idCliente;
+        this.nombre = nombre;
+        this.email = email;
+    }
+
+    public Long getIdCliente() {
+        return idCliente;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+}
+
+// - LineaDeDetalle (Composición) 
+class LineaDeDetalle {
+
+    private int cantidad;
+    private String producto;
+    private Double precioUnitario;
+
+    public LineaDeDetalle(int cantidad, String producto, Double precioUnitario) {
+        this.cantidad = cantidad;
+        this.producto = producto;
+        this.precioUnitario = precioUnitario;
+    }
+
+    public Double calcularSubtotal() {
+        return cantidad * precioUnitario;
+    }
+
+    public String getProducto() {
+        return producto;
+    }
+
+    public int getCantidad() {
+        return cantidad;
+    }
+}
+
+// - Pedido (Wrapper + Composición + Agregación) 
+class Pedido {
+
+    // Wrapper classes
+    private Long id;
+    private Double total;
+
+    // Agregación
+    private Cliente cliente;
+
+    // Composición (array fijo)
+    private LineaDeDetalle[] detalles;
+    private int contadorDetalles;
+
+    public Pedido(Long id, Cliente cliente, int capacidadDetalles) {
+        this.id = id;
+        this.cliente = cliente;
+        this.detalles = new LineaDeDetalle[capacidadDetalles];
+        this.contadorDetalles = 0;
+        this.total = 0.0;
+    }
+
+    public void agregarLineaDeDetalle(LineaDeDetalle linea) {
+        if (contadorDetalles < detalles.length) {
+            detalles[contadorDetalles] = linea;
+            contadorDetalles++;
+            recalcularTotal();
+        } else {
+            System.out.println("No se pueden agregar más líneas al pedido.");
+        }
+    }
+
+    private void recalcularTotal() {
+        total = 0.0;
+        for (int i = 0; i < contadorDetalles; i++) {
+            total += detalles[i].calcularSubtotal();
+        }
+    }
+
+    public Double getTotal() {
+        return total;
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public Long getId() {
+        return id;
+    }
+}
+
+// ----------- Clase Principal -----------
+public class Main {
+
+    public static void main(String[] args) {
+
+        // Crear cliente (Agregación)
+        Cliente cliente = new Cliente(1L, "Juan Pérez", "juan@email.com");
+
+        // Crear pedido
+        Pedido pedido = new Pedido(1001L, cliente, 5);
+
+        // Agregar líneas de detalle (Composición)
+        pedido.agregarLineaDeDetalle(new LineaDeDetalle(2, "Zapatos", 1200.0));
+        pedido.agregarLineaDeDetalle(new LineaDeDetalle(1, "Camisa", 500.0));
+
+        // Mostrar información
+        System.out.println("ID Pedido: " + pedido.getId());
+        System.out.println("Cliente: " + pedido.getCliente().getNombre());
+        System.out.println("Total del pedido: $" + pedido.getTotal());
+    }
+}
